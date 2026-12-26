@@ -33,4 +33,5 @@ data/processed/*
 
 # Local profile list
 input/profiles.csv
-input/*.csv.save
+input/*
+!input/profiles-sample.csv

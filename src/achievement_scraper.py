@@ -80,6 +80,7 @@ query GetTrailheadBadges(
         edges {
           node {
             ... on EarnedAwardBase {
+              __typename
               id
               award {
                 id

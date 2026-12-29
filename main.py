@@ -12,6 +12,7 @@ from config.settings import (
 
 from src.logger_config import setup_logger
 from src.status_exporter import export_scrape_status
+from src.validator import validate_exports
 
 from src.scraper import scrape_profile
 from src.extractor import extract_certifications
@@ -39,6 +40,7 @@ from src.achievement_extractor import (
 
 from src.achievement_exporter import export_achievements
 
+from src.all_participants_exporter import export_all_participants
 
 logger = setup_logger()
 
@@ -404,6 +406,21 @@ def main():
             all_scrape_statuses,
             output_dir=PROCESSED_DATA_DIR,
         )
+
+        # CONSOLIDATED PARTICIPANT EXPORT
+        export_all_participants(
+            output_dir=PROCESSED_DATA_DIR,
+        )
+        
+        # DATA VALIDATION
+        validation_passed = validate_exports(PROFILES_FILE)
+
+        if not validation_passed:
+            logger.error(
+                "Data validation failed. Please review the validation report."
+            )
+        else:
+            logger.info("All data validation checks passed.")
 
         # FINAL REPORT
         logger.info("------------------------------------")

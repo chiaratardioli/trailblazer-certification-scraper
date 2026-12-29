@@ -111,6 +111,7 @@ query GetTrailheadBadges(
 }
 """
 
+
 AGENTBLAZER_QUERY = """
 query GetAgentblazerStatus($slug: String, $hasSlug: Boolean!) {
   profile(slug: $slug) @include(if: $hasSlug) {
@@ -133,6 +134,7 @@ query GetAgentblazerStatus($slug: String, $hasSlug: Boolean!) {
   }
 }
 """
+
 
 STAMPS_QUERY = """
 query EarnedStamps($slug: String!, $first: Int, $after: String) {
@@ -165,15 +167,17 @@ query EarnedStamps($slug: String!, $first: Int, $after: String) {
 }
 """
 
-def save_raw_response(data, profile_name, operation_name, output_dir="data/raw"):
-    """Save a raw GraphQL response as a JSON file."""
+
+def save_raw_response(data, profile_id, operation_name, output_dir="data/raw"):
+    """Save a raw GraphQL response using the permanent participant ID."""
 
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
 
     filename = (
-        f"{safe_filename(profile_name)}_{operation_name.lower()}.json"
+        f"{safe_filename(str(profile_id))}_{operation_name.lower()}.json"
     )
+
     json_path = output_path / filename
 
     with json_path.open("w", encoding="utf-8") as file:
@@ -227,7 +231,7 @@ def extract_profile_slug(profile_url):
 
 def fetch_paginated_data(
     profile_slug,
-    profile_name,
+    profile_id,
     operation_name,
     query,
     connection_path,
@@ -257,7 +261,7 @@ def fetch_paginated_data(
 
         save_raw_response(
             data,
-            profile_name,
+            profile_id,
             f"{operation_name}_page_{len(all_edges)}",
             output_dir,
         )
@@ -294,7 +298,11 @@ def fetch_paginated_data(
     return all_edges
 
 
-def fetch_profile_rank(profile_url, profile_name, output_dir="data/raw"):
+def fetch_profile_rank(
+    profile_url,
+    profile_id,
+    output_dir="data/raw",
+):
     """Fetch Trailhead rank, points, badges and completed trails."""
 
     slug = extract_profile_slug(profile_url)
@@ -310,7 +318,7 @@ def fetch_profile_rank(profile_url, profile_name, output_dir="data/raw"):
 
     save_raw_response(
         data,
-        profile_name,
+        profile_id,
         "get_trailhead_rank",
         output_dir,
     )
@@ -320,14 +328,18 @@ def fetch_profile_rank(profile_url, profile_name, output_dir="data/raw"):
     return data
 
 
-def fetch_profile_badges(profile_url, profile_name, output_dir="data/raw"):
+def fetch_profile_badges(
+    profile_url,
+    profile_id,
+    output_dir="data/raw",
+):
     """Fetch all earned badges, including superbadges, using pagination."""
 
     slug = extract_profile_slug(profile_url)
 
     edges = fetch_paginated_data(
         profile_slug=slug,
-        profile_name=profile_name,
+        profile_id=profile_id,
         operation_name="GetTrailheadBadges",
         query=BADGES_QUERY,
         connection_path=["profile", "earnedAwards"],
@@ -348,7 +360,11 @@ def fetch_profile_badges(profile_url, profile_name, output_dir="data/raw"):
     return edges
 
 
-def fetch_agentblazer_status(profile_url, profile_name, output_dir="data/raw"):
+def fetch_agentblazer_status(
+    profile_url,
+    profile_id,
+    output_dir="data/raw",
+):
     """Fetch all Agentblazer status levels for a Trailblazer profile."""
 
     slug = extract_profile_slug(profile_url)
@@ -364,7 +380,7 @@ def fetch_agentblazer_status(profile_url, profile_name, output_dir="data/raw"):
 
     save_raw_response(
         data,
-        profile_name,
+        profile_id,
         "get_agentblazer_status",
         output_dir,
     )
@@ -385,14 +401,18 @@ def fetch_agentblazer_status(profile_url, profile_name, output_dir="data/raw"):
     return levels
 
 
-def fetch_profile_stamps(profile_url, profile_name, output_dir="data/raw"):
+def fetch_profile_stamps(
+    profile_url,
+    profile_id,
+    output_dir="data/raw",
+):
     """Fetch all earned stamps for a Trailblazer profile."""
 
     slug = extract_profile_slug(profile_url)
 
     edges = fetch_paginated_data(
         profile_slug=slug,
-        profile_name=profile_name,
+        profile_id=profile_id,
         operation_name="EarnedStamps",
         query=STAMPS_QUERY,
         connection_path=["earnedStamps"],

@@ -1,4 +1,3 @@
-
 from src.achievement_extractor import (
     extract_profile_summary,
     extract_badges,
@@ -6,6 +5,11 @@ from src.achievement_extractor import (
     extract_agentblazer,
     extract_stamps,
 )
+
+
+PROFILE_ID = "001ABC123456789XYZ"
+PROFILE_NAME = "Chiara Tardioli"
+PROFILE_URL = "https://www.salesforce.com/trailblazer/chiarat"
 
 
 def test_extract_profile_summary():
@@ -25,8 +29,9 @@ def test_extract_profile_summary():
 
     result = extract_profile_summary(
         rank_data,
-        "Chiara Tardioli",
-        "https://www.salesforce.com/trailblazer/chiarat",
+        PROFILE_ID,
+        PROFILE_NAME,
+        PROFILE_URL,
         superbadge_count=42,
     )
 
@@ -61,8 +66,9 @@ def test_extract_badges():
 
     result = extract_badges(
         edges,
-        "Chiara Tardioli",
-        "https://www.salesforce.com/trailblazer/chiarat",
+        PROFILE_ID,
+        PROFILE_NAME,
+        PROFILE_URL,
     )
 
     assert len(result) == 1
@@ -100,8 +106,9 @@ def test_extract_agentblazer():
 
     result = extract_agentblazer(
         levels,
-        "Chiara Tardioli",
-        "https://www.salesforce.com/trailblazer/chiarat",
+        PROFILE_ID,
+        PROFILE_NAME,
+        PROFILE_URL,
     )
 
     assert len(result) == 1
@@ -130,8 +137,9 @@ def test_extract_stamps():
 
     result = extract_stamps(
         edges,
-        "Chiara Tardioli",
-        "https://www.salesforce.com/trailblazer/chiarat",
+        PROFILE_ID,
+        PROFILE_NAME,
+        PROFILE_URL,
     )
 
     assert len(result) == 1

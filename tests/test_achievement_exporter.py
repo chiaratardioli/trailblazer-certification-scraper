@@ -84,3 +84,135 @@ def test_export_achievements_empty_datasets(tmp_path):
 
     assert (tmp_path / "profile_summary.csv").exists()
     assert (tmp_path / "all_trailblazer_achievements.xlsx").exists()
+
+def test_export_preserves_badges_when_new_scrape_is_empty(tmp_path):
+    first_scrape = [
+        {
+            "profile_id": "001ABC",
+            "profile_name": "Chiara Tardioli",
+            "earned_award_id": "BADGE001",
+            "badge_name": "Python Basics",
+            "first_seen_date": "2026-12-26",
+        }
+    ]
+
+    export_achievements(
+        profile_summaries=[],
+        badges=first_scrape,
+        superbadges=[],
+        agentblazer=[],
+        stamps=[],
+        output_dir=tmp_path,
+    )
+
+    # Simulate a later scrape returning no badges.
+    export_achievements(
+        profile_summaries=[],
+        badges=[],
+        superbadges=[],
+        agentblazer=[],
+        stamps=[],
+        output_dir=tmp_path,
+    )
+
+    df = pd.read_csv(tmp_path / "badges.csv")
+
+    assert len(df) == 1
+    assert df.iloc[0]["profile_id"] == "001ABC"
+    assert df.iloc[0]["badge_name"] == "Python Basics"
+    assert df.iloc[0]["first_seen_date"] == "2026-12-26"
+
+def test_export_updates_existing_badge_without_duplicate(tmp_path):
+    first_scrape = [
+        {
+            "profile_id": "001ABC",
+            "profile_name": "Chiara Tardioli",
+            "earned_award_id": "BADGE001",
+            "badge_name": "Python Basics",
+            "first_seen_date": "2026-12-26",
+            "description": "Original description",
+        }
+    ]
+
+    export_achievements(
+        profile_summaries=[],
+        badges=first_scrape,
+        superbadges=[],
+        agentblazer=[],
+        stamps=[],
+        output_dir=tmp_path,
+    )
+
+    updated_scrape = [
+        {
+            "profile_id": "001ABC",
+            "profile_name": "Chiara Tardioli",
+            "earned_award_id": "BADGE001",
+            "badge_name": "Python Basics",
+            "first_seen_date": "2026-12-29",
+            "description": "Updated description",
+        }
+    ]
+
+    export_achievements(
+        profile_summaries=[],
+        badges=updated_scrape,
+        superbadges=[],
+        agentblazer=[],
+        stamps=[],
+        output_dir=tmp_path,
+    )
+
+    df = pd.read_csv(tmp_path / "badges.csv")
+
+    assert len(df) == 1
+    assert df.iloc[0]["description"] == "Updated description"
+    assert df.iloc[0]["first_seen_date"] == "2026-12-26"
+
+
+def test_export_preserves_existing_values_when_new_data_is_blank(tmp_path):
+    first_scrape = [
+        {
+            "profile_id": "001ABC",
+            "profile_name": "Chiara Tardioli",
+            "earned_award_id": "BADGE001",
+            "badge_name": "Python Basics",
+            "description": "Original description",
+            "first_seen_date": "2026-12-26",
+        }
+    ]
+
+    export_achievements(
+        profile_summaries=[],
+        badges=first_scrape,
+        superbadges=[],
+        agentblazer=[],
+        stamps=[],
+        output_dir=tmp_path,
+    )
+
+    updated_scrape = [
+        {
+            "profile_id": "001ABC",
+            "profile_name": "Chiara Tardioli",
+            "earned_award_id": "BADGE001",
+            "badge_name": "Python Basics",
+            "description": "",
+            "first_seen_date": "2026-12-29",
+        }
+    ]
+
+    export_achievements(
+        profile_summaries=[],
+        badges=updated_scrape,
+        superbadges=[],
+        agentblazer=[],
+        stamps=[],
+        output_dir=tmp_path,
+    )
+
+    df = pd.read_csv(tmp_path / "badges.csv")
+
+    assert len(df) == 1
+    assert df.iloc[0]["description"] == "Original description"
+    assert df.iloc[0]["first_seen_date"] == "2026-12-26"

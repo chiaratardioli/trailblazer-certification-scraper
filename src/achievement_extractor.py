@@ -1,5 +1,10 @@
+
+from datetime import date
+
+
 def extract_profile_summary(
     rank_data,
+    profile_id,
     profile_name,
     profile_url,
     superbadge_count=0,
@@ -17,6 +22,7 @@ def extract_profile_summary(
     next_rank = stats.get("nextRank") or {}
 
     return {
+        "profile_id": profile_id,
         "profile_name": profile_name,
         "profile_url": profile_url,
         "rank": rank.get("title"),
@@ -30,7 +36,7 @@ def extract_profile_summary(
     }
 
 
-def extract_badges(award_edges, profile_name, profile_url):
+def extract_badges(award_edges, profile_id, profile_name, profile_url):
     """Extract earned badge details from GraphQL award edges."""
 
     badges = []
@@ -39,8 +45,10 @@ def extract_badges(award_edges, profile_name, profile_url):
         node = edge.get("node", {})
         award = node.get("award", {})
         content = award.get("content") or {}
+        first_seen_date = date.today().isoformat()
 
         badges.append({
+            "profile_id": profile_id,
             "profile_name": profile_name,
             "profile_url": profile_url,
             "earned_award_id": node.get("id"),
@@ -51,6 +59,7 @@ def extract_badges(award_edges, profile_name, profile_url):
             "badge_url": content.get("webUrl"),
             "icon_url": award.get("icon"),
             "date_earned": node.get("earnedAt"),
+            "first_seen_date": first_seen_date,
             "points": node.get("earnedPointsSum", 0),
         })
 
@@ -67,13 +76,14 @@ def extract_superbadges(badges):
     ]
 
 
-def extract_agentblazer(levels, profile_name, profile_url):
+def extract_agentblazer(levels, profile_id, profile_name, profile_url):
     """Extract all Agentblazer levels and editions."""
 
     agentblazer_records = []
 
     for level in levels:
         agentblazer_records.append({
+            "profile_id": profile_id,
             "profile_name": profile_name,
             "profile_url": profile_url,
             "status_name": level.get("statusName"),
@@ -90,7 +100,7 @@ def extract_agentblazer(levels, profile_name, profile_url):
     return agentblazer_records
 
 
-def extract_stamps(stamp_edges, profile_name, profile_url):
+def extract_stamps(stamp_edges, profile_id, profile_name, profile_url):
     """Extract earned stamp details from GraphQL stamp edges."""
 
     stamps = []
@@ -99,6 +109,7 @@ def extract_stamps(stamp_edges, profile_name, profile_url):
         stamp = edge.get("node", {})
 
         stamps.append({
+            "profile_id": profile_id,
             "profile_name": profile_name,
             "profile_url": profile_url,
             "reward_id": stamp.get("rewardId"),

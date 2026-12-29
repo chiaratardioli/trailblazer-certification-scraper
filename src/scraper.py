@@ -79,7 +79,7 @@ def safe_filename(name):
     return filename.strip("_")
 
 
-def scrape_profile(profile_url, profile_name, output_dir="data/raw"):
+def scrape_profile(profile_url, profile_name, profile_id, output_dir="data/raw"):
     """Retrieve and save public Trailblazer certification data through GraphQL."""
 
     slug = urlparse(profile_url).path.rstrip("/").split("/")[-1]
@@ -136,7 +136,7 @@ def scrape_profile(profile_url, profile_name, output_dir="data/raw"):
     output_path.mkdir(parents=True, exist_ok=True)
 
     # Generate a filename using the person's name.
-    filename = safe_filename(profile_name) + "_trailblazer_api.json"
+    filename = safe_filename(profile_id) + "_trailblazer_api.json"
     json_path = output_path / filename
 
     # Save the API response.
